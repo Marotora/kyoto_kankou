@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart'; // Firebase CLIで生成されるファイル
+import 'firebase_options.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/map_screen.dart';
 import 'screens/ar_screen.dart';
-import 'screens/settings_screen.dart'; // 仮で設定画面も
+import 'screens/settings_screen.dart';
+import 'screens/tour_course_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Firebaseの初期化
+  
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  
   runApp(const KyotoTourismApp());
 }
 
@@ -23,19 +25,53 @@ class KyotoTourismApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: '京都市観光案内アプリ',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.teal,
+        primaryColor: Colors.teal.shade700,
+        
+        appBarTheme: AppBarTheme(
+          elevation: 0,
+          centerTitle: true,
+          backgroundColor: Colors.teal.shade700,
+          foregroundColor: Colors.white,
+        ),
+        
+        cardTheme: CardTheme(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.teal.shade700,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        ),
+        
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+          backgroundColor: Colors.teal.shade700,
+          foregroundColor: Colors.white,
+        ),
+        
         visualDensity: VisualDensity.adaptivePlatformDensity,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.teal,
+          brightness: Brightness.light,
+        ),
+        useMaterial3: true,
       ),
-      home: const MainAppWrapper(), // タブバーを持つメインのラッパーウィジェット
-      routes: {
-        // 必要に応じて追加のルートを定義
-      },
+      home: const MainAppWrapper(),
     );
   }
 }
 
-// タブバーを持つメインのラッパーウィジェット
 class MainAppWrapper extends StatefulWidget {
   const MainAppWrapper({super.key});
 
@@ -46,12 +82,12 @@ class MainAppWrapper extends StatefulWidget {
 class _MainAppWrapperState extends State<MainAppWrapper> {
   int _selectedIndex = 0;
 
-  // タブで表示する画面のリスト
-  static final List<Widget> _widgetOptions = <Widget>[
-    const Text('ホーム画面のコンテンツ'), 
-    const MapScreen(), // 3Dマップとルート案内
-    const ARScreen(),   // AR機能
-    const Text('設定画面のコンテンツ'), // 設定など（仮）
+  static const List<Widget> _widgetOptions = <Widget>[
+    HomeScreen(),
+    MapScreen(),
+    TourCourseScreen(),
+    ARScreen(),
+    SettingsScreen(),
   ];
 
   void _onItemTapped(int index) {
@@ -63,33 +99,43 @@ class _MainAppWrapperState extends State<MainAppWrapper> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: _widgetOptions.elementAt(_selectedIndex),
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _widgetOptions,
       ),
       bottomNavigationBar: BottomNavigationBar(
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(
-            icon: Icon(Icons.home),
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
             label: 'ホーム',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.map),
+            icon: Icon(Icons.map_outlined),
+            activeIcon: Icon(Icons.map),
             label: 'マップ',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.camera_alt),
+            icon: Icon(Icons.route_outlined),
+            activeIcon: Icon(Icons.route),
+            label: 'コース',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.camera_alt_outlined),
+            activeIcon: Icon(Icons.camera_alt),
             label: 'AR',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
+            icon: Icon(Icons.settings_outlined),
+            activeIcon: Icon(Icons.settings),
             label: '設定',
           ),
         ],
         currentIndex: _selectedIndex,
-        selectedItemColor: Colors.teal[800],
-        unselectedItemColor: Colors.grey,
+        selectedItemColor: Colors.teal.shade700,
+        unselectedItemColor: Colors.grey.shade600,
+        type: BottomNavigationBarType.fixed,
         onTap: _onItemTapped,
-        type: BottomNavigationBarType.fixed, // アイテム数が多い場合に固定する
       ),
     );
   }
